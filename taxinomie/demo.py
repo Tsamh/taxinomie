@@ -109,7 +109,8 @@ def generer(dossier: str | Path = "data/demo", mois: str = "2024-01", nb: int = 
     dossier = Path(dossier)
     dossier.mkdir(parents=True, exist_ok=True)
     trajets = dossier / f"fhvhv_{mois}.parquet"
-    generer_trajets(mois, nb, graine).to_parquet(trajets, index=False, row_group_size=10000)
+    generer_trajets(mois, nb, graine).to_parquet(trajets, index=False, row_group_size=10000,
+                                                coerce_timestamps="us", allow_truncated_timestamps=True)
     return {"trajets": trajets, "zones": zones_csv(dossier / "taxi_zone_lookup.csv")}
 
 

@@ -73,6 +73,7 @@ def filtrer_licences(source: Path, destination: Path, licences: list[str]) -> in
     try:
         for i in range(fichier.num_row_groups):  # groupe par groupe : mémoire bornée
             table = fichier.read_row_group(i, columns=colonnes)
+            table = _microsecondes(table)
             if licences:
                 table = table.filter(pc.is_in(table["hvfhs_license_num"], value_set=pa.array(licences, type=pa.string())))
             if ecrivain is None:
@@ -83,6 +84,15 @@ def filtrer_licences(source: Path, destination: Path, licences: list[str]) -> in
         if ecrivain is not None:
             ecrivain.close()
     return total
+
+
+def _microsecondes(table: pa.Table) -> pa.Table:
+    """Horodatages ramenés à la microseconde : Spark ne lit pas les TIMESTAMP(NANOS) Parquet."""
+    for i, champ in enumerate(table.schema):
+        if pa.types.is_timestamp(champ.type) and champ.type.unit == "ns":
+            table = table.set_column(i, champ.name, pc.cast(table[champ.name], pa.timestamp("us", champ.type.tz),
+                                                             safe=False))
+    return table
 
 
 def extraire_mois(cfg: Config, mois: str, stockage: StockageS3, session=None, forcer: bool = False,
