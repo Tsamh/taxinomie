@@ -1,0 +1,21 @@
+# Configuration du pipeline taxinomie. Les variables d'environnement (fichier .env) priment.
+
+# Mois de trajets à traiter (fichiers mensuels publiés par la TLC de New York)
+mois:
+  - "2024-01"
+
+# Licence de la plateforme à conserver (HV0003 = Uber, HV0005 = Lyft) ; vide = toutes
+licences:
+  - HV0003
+
+# Adresse des fichiers publiés par la TLC
+source:
+  url_trajets: https://d37ci6vzurychx.cloudfront.net/trip-data/fhvhv_tripdata_{mois}.parquet
+  url_zones: https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv
+
+dossier_donnees: data
+
+s3:
+  bucket: taxinomie
+  prefixe_brut: brut
+  region: eu-west-3
