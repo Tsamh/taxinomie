@@ -21,3 +21,14 @@ def stockage(cfg, monkeypatch):
         s = StockageS3(cfg, client=boto3.client("s3", region_name=cfg.s3_region))
         s.preparer()
         yield s
+
+
+@pytest.fixture(scope="session")
+def spark():
+    pytest.importorskip("pyspark")
+    from taxinomie.transform import session_spark
+
+    s = session_spark()
+    s.sparkContext.setLogLevel("ERROR")
+    yield s
+    s.stop()

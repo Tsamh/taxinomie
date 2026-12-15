@@ -1,3 +1,5 @@
 -r requirements.txt
 pytest>=8
 moto[s3]>=5
+# PostgreSQL embarqué pour tester le chargement sans serveur (Python 3.9 à 3.12)
+pgserver>=0.1.4; python_version < "3.13"

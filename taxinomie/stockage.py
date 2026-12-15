@@ -40,6 +40,12 @@ class StockageS3:
         log.info("déposé : s3://%s/%s", self.bucket, cle)
         return f"s3://{self.bucket}/{cle}"
 
+    def rapatrier(self, cle: str, destination: str | Path) -> Path:
+        destination = Path(destination)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        self.client.download_file(self.bucket, cle, str(destination))
+        return destination
+
     def lister(self, prefixe: str = "") -> list[str]:
         cles = []
         for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefixe):

@@ -7,8 +7,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
+from dotenv import load_dotenv
 
 CHEMIN_DEFAUT = Path(__file__).resolve().parent.parent / "config" / "taxinomie.yml"
+FICHIER_ENV = Path(__file__).resolve().parent.parent / ".env"
 FORMAT_MOIS = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
@@ -27,6 +29,8 @@ class Config:
     s3_prefixe_brut: str = "brut"
     s3_endpoint: str | None = None
     s3_region: str = "eu-west-3"
+    entrepot_url: str | None = field(default=None, repr=False)  # contient le mot de passe : jamais affichée
+    redshift_iam_role: str | None = None
 
 
 def _liste(valeur) -> list[str]:
@@ -38,7 +42,10 @@ def _liste(valeur) -> list[str]:
 
 
 def charger_config(chemin: str | Path | None = None, env: dict | None = None) -> Config:
-    env = os.environ if env is None else env
+    if env is None:
+        # les variables déjà définies (Docker, CI) priment sur le fichier .env
+        load_dotenv(FICHIER_ENV)
+        env = os.environ
     chemin = Path(chemin) if chemin else CHEMIN_DEFAUT
     try:
         brut = yaml.safe_load(chemin.read_text(encoding="utf-8")) or {} if chemin.exists() else {}
@@ -63,4 +70,6 @@ def charger_config(chemin: str | Path | None = None, env: dict | None = None) ->
         s3_prefixe_brut=(s3.get("prefixe_brut") or defaut.s3_prefixe_brut).strip("/"),
         s3_endpoint=env.get("S3_ENDPOINT") or s3.get("endpoint") or None,
         s3_region=env.get("AWS_REGION") or s3.get("region") or defaut.s3_region,
+        entrepot_url=env.get("ENTREPOT_URL") or None,
+        redshift_iam_role=env.get("REDSHIFT_IAM_ROLE") or None,
     )

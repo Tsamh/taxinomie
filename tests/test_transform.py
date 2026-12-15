@@ -7,15 +7,7 @@ import pytest
 pytest.importorskip("pyspark")
 
 from taxinomie.demo import generer  # noqa: E402
-from taxinomie.transform import agreger, chemins, enrichir, nettoyer, session_spark, transformer_mois  # noqa: E402
-
-
-@pytest.fixture(scope="session")
-def spark():
-    s = session_spark()
-    s.sparkContext.setLogLevel("ERROR")
-    yield s
-    s.stop()
+from taxinomie.transform import agreger, chemins, enrichir, nettoyer, transformer_mois  # noqa: E402
 
 
 def _trajet(jour=10, **kw):
