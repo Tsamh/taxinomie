@@ -11,3 +11,4 @@ spark-warehouse/
 metastore_db/
 derby.log
 credentials*.json
+rapports/
