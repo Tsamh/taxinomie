@@ -1,0 +1,10 @@
+triggers:
+- name: mensuel
+  pipeline_uuid: trajets_mensuels
+  schedule_type: time
+  schedule_interval: 0 6 5 * *     # le 5 de chaque mois à 6 h (UTC)
+  start_time: 2024-01-01 00:00:00
+  status: active
+  settings:
+    skip_if_previous_running: true
+  variables: {}

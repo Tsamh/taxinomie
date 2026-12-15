@@ -12,13 +12,25 @@ import argparse
 import logging
 import shutil
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 
 from . import demo, extract, load, rapport, transform
-from .config import Config, charger_config
+from .config import FORMAT_MOIS, Config, ConfigError, charger_config
 
 log = logging.getLogger("taxinomie")
 NOTE_DEMO = "Données simulées pour la démonstration."
+DELAI_PUBLICATION = 2  # la TLC publie un mois avec environ deux mois de retard
+
+
+def mois_a_traiter(jour: date, mois: str | None = None) -> str:
+    """Mois demandé explicitement, sinon le dernier que la TLC a dû publier à la date `jour`."""
+    if mois:
+        if not FORMAT_MOIS.match(mois):
+            raise ConfigError(f"mois invalide (format AAAA-MM attendu) : {mois}")
+        return mois
+    rang = jour.year * 12 + jour.month - 1 - DELAI_PUBLICATION
+    return f"{rang // 12}-{rang % 12 + 1:02d}"
 
 
 def etape_extraction(cfg: Config, mois: str, racine: str | None = None, avec_demo: bool = False,

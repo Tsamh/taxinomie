@@ -1,0 +1,42 @@
+name: trajets_mensuels
+uuid: trajets_mensuels
+description: Extraction, transformation et chargement d'un mois de trajets Uber
+type: python
+retry_config:
+  retries: 3
+  delay: 300
+  exponential_backoff: true
+variables:
+  mois: ''        # AAAA-MM ; vide = dernier mois publié à la date d'exécution
+  demo: false     # true = trajets simulés
+  racine: ''      # lac local (démonstration seulement) ; vide = bucket S3
+blocks:
+- name: extraire_trajets
+  uuid: extraire_trajets
+  type: data_loader
+  language: python
+  executor_type: local_python
+  upstream_blocks: []
+  downstream_blocks: [transformer_trajets]
+- name: transformer_trajets
+  uuid: transformer_trajets
+  type: transformer
+  language: python
+  executor_type: local_python
+  upstream_blocks: [extraire_trajets]
+  downstream_blocks: [charger_entrepot]
+- name: charger_entrepot
+  uuid: charger_entrepot
+  type: data_exporter
+  language: python
+  executor_type: local_python
+  upstream_blocks: [transformer_trajets]
+  downstream_blocks: [publier_rapport]
+- name: publier_rapport
+  uuid: publier_rapport
+  type: data_exporter
+  language: python
+  executor_type: local_python
+  upstream_blocks: [charger_entrepot]
+  downstream_blocks: []
+widgets: []

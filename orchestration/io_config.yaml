@@ -1,0 +1,3 @@
+# Les connexions (S3, entrepôt) viennent des variables d'environnement lues par le paquet taxinomie.
+version: 0.1.1
+default: {}

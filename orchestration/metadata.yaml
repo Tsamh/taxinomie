@@ -1,0 +1,10 @@
+project_type: standalone
+project_uuid: taxinomie
+variables_dir: ~/.mage_data
+variables_retention_period: '90d'
+help_improve_mage: false
+notification_config:
+  alert_on:
+  - trigger_failure
+  slack_config:
+    webhook_url: "{{ env_var('MAGE_SLACK_WEBHOOK_URL') }}"

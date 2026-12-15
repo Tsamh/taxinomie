@@ -12,3 +12,7 @@ metastore_db/
 derby.log
 credentials*.json
 rapports/
+.ssh_tunnel/
+.file_versions/
+orchestration/.variables/
+orchestration/pipelines/*/interactions/

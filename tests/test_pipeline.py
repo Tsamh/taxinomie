@@ -1,11 +1,13 @@
 """Pipeline de démonstration complet, du lac local au rapport (Spark et PostgreSQL réels)."""
+from datetime import date
+
 import pytest
 
 pgserver = pytest.importorskip("pgserver")
 pytest.importorskip("pyspark")
 
 from taxinomie import demo, pipeline  # noqa: E402
-from taxinomie.config import Config  # noqa: E402
+from taxinomie.config import Config, ConfigError  # noqa: E402
 from taxinomie.load import LoadError  # noqa: E402
 from taxinomie.rapport import generer  # noqa: E402
 
@@ -34,3 +36,15 @@ def test_demo_de_bout_en_bout(cfg, spark, tmp_path, monkeypatch):
 def test_lac_local_reserve_a_la_demo(cfg, tmp_path):
     with pytest.raises(ValueError):
         pipeline.etape_extraction(cfg, "2024-02", str(tmp_path))
+
+
+@pytest.mark.parametrize("jour, attendu", [(date(2024, 5, 5), "2024-03"), (date(2024, 2, 5), "2023-12"),
+                                           (date(2024, 1, 31), "2023-11"), (date(2024, 3, 1), "2024-01")])
+def test_dernier_mois_publie(jour, attendu):
+    assert pipeline.mois_a_traiter(jour) == attendu
+
+
+def test_mois_explicite():
+    assert pipeline.mois_a_traiter(date(2024, 5, 5), "2022-07") == "2022-07"
+    with pytest.raises(ConfigError):
+        pipeline.mois_a_traiter(date(2024, 5, 5), "07-2022")

@@ -1,0 +1,5 @@
+# Orchestration (image Docker, Python 3.10) : Mage et le pipeline partagent le même environnement
+-r requirements.txt
+mage-ai==0.9.81
+# au-delà, une dépendance de sqlglot doit être compilée à l'installation
+sqlglot<27
